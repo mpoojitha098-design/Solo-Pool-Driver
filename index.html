@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Viewport configured for mobile-first UI and Capacitor Android safe areas -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B2545" />
+    <title>Solo Pool Driver</title>
+    <meta name="description" content="Shared ride driver app for Andhra Pradesh and Telangana on Solo Pool." />
+    <meta property="og:title" content="Solo Pool Driver" />
+    <meta property="og:description" content="Shared ride driver app for Andhra Pradesh and Telangana on Solo Pool." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Clean geometric sans (English) + Telugu script font for bilingual support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Plain CSS stylesheet (no build tools required) -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- =========================================================
+         SCREEN 1: LOGIN & VEHICLE SETUP
+         Shown when the driver is not signed in yet.
+         Uses mobile number + OTP (demo OTP: 123456) + vehicle form.
+         ========================================================= -->
+    <div id="login-screen" class="login-shell">
+      <header class="login-topbar">
+        <div class="brand-lockup">
+          <!-- Custom inline SVG mark for Solo Pool -->
+          <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#11A08A" />
+            <circle cx="13" cy="14" r="4.5" fill="#FFFFFF" />
+            <circle cx="23" cy="14" r="4.5" fill="#F28C28" />
+            <path d="M7.5 26.5C8.5 22 11.2 20 15 20H21C24.8 20 27.5 22 28.5 26.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">Solo Pool</span>
+        </div>
+
+        <!-- Language Toggle (English / Telugu) -->
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+        </div>
+      </header>
+
+      <main class="login-grid">
+        <!-- Left/Top brand hero summary -->
+        <section class="login-intro">
+          <p class="eyebrow" data-i18n="loginRegion">Andhra Pradesh &amp; Telangana</p>
+          <h1 class="login-title" data-i18n="loginTitle">Driver App</h1>
+          <p class="login-subtitle" data-i18n="loginSubtitle">
+            Accept shared rides across Guntur, Vijayawada, Hyderabad, and nearby towns with fair pooled fares.
+          </p>
+
+          <div class="login-highlights">
+            <div class="highlight-item">
+              <span class="highlight-metric">₹0</span>
+              <span class="highlight-label" data-i18n="highlightFee">Platform cut in demo</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-metric">Auto · Cab · Bike</span>
+              <span class="highlight-label" data-i18n="highlightModes">Vehicle types supported</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-metric" id="login-mode-label">Demo mode</span>
+              <span class="highlight-label" data-i18n="highlightOtp">Use OTP 123456 to enter</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right/Bottom login card -->
+        <section class="card login-card" aria-labelledby="login-card-heading">
+          <h2 id="login-card-heading" class="card-heading" data-i18n="signInHeading">Driver sign in</h2>
+
+          <!-- Step 1: Mobile number + vehicle details -->
+          <form id="login-form" class="form-stack" novalidate>
+            <div class="field-group">
+              <label for="driver-name" class="field-label" data-i18n="labelDriverName">Full name</label>
+              <input
+                id="driver-name"
+                type="text"
+                class="input"
+                placeholder="e.g. Srinivas Rao"
+                value="Srinivas Rao"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="driver-phone" class="field-label" data-i18n="labelPhone">Mobile number</label>
+              <div class="phone-input-wrap">
+                <span class="phone-prefix">+91</span>
+                <input
+                  id="driver-phone"
+                  type="tel"
+                  inputmode="numeric"
+                  maxlength="10"
+                  class="input phone-input"
+                  placeholder="98480 12345"
+                  value="9848012345"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" data-i18n="labelVehicleType">Choose vehicle type</span>
+              <div class="vehicle-picker" role="radiogroup" aria-label="Vehicle type">
+                <button type="button" class="vehicle-option active" data-vehicle="auto" role="radio" aria-checked="true">
+                  <!-- Auto-rickshaw SVG -->
+                  <svg class="vehicle-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path d="M5 18L7.5 10.5C8 9 9.3 8 10.9 8H20.5C22.4 8 24 9.2 24.5 11L26.8 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M4 18H28V22C28 23.1 27.1 24 26 24H6C4.9 24 4 23.1 4 22V18Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                    <circle cx="9.5" cy="24.5" r="2.5" fill="currentColor" />
+                    <circle cx="22.5" cy="24.5" r="2.5" fill="currentColor" />
+                  </svg>
+                  <span data-i18n="vehicleAuto">Auto</span>
+                </button>
+
+                <button type="button" class="vehicle-option" data-vehicle="cab" role="radio" aria-checked="false">
+                  <!-- Cab / Sedan SVG -->
+                  <svg class="vehicle-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path d="M6 17L8.8 10.5C9.4 9 10.8 8 12.4 8H19.6C21.2 8 22.6 9 23.2 10.5L26 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="3.5" y="16.5" width="25" height="7.5" rx="2.5" stroke="currentColor" stroke-width="2.2" />
+                    <circle cx="9.5" cy="24.5" r="2.5" fill="currentColor" />
+                    <circle cx="22.5" cy="24.5" r="2.5" fill="currentColor" />
+                  </svg>
+                  <span data-i18n="vehicleCab">Cab</span>
+                </button>
+
+                <button type="button" class="vehicle-option" data-vehicle="bike" role="radio" aria-checked="false">
+                  <!-- Motorbike SVG -->
+                  <svg class="vehicle-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="22" r="4" stroke="currentColor" stroke-width="2.2" />
+                    <circle cx="24" cy="22" r="4" stroke="currentColor" stroke-width="2.2" />
+                    <path d="M12 22L15.5 14H20L22.5 18.5M18 11H21.5L24 18M10 15H15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span data-i18n="vehicleBike">Bike</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="vehicle-number" class="field-label" data-i18n="labelVehicleNumber">Vehicle number</label>
+                <input
+                  id="vehicle-number"
+                  type="text"
+                  class="input input-upper"
+                  placeholder="AP 07 TG 4821"
+                  value="AP 07 TG 4821"
+                  required
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="vehicle-seats" class="field-label" data-i18n="labelSeats">Seats</label>
+                <input
+                  id="vehicle-seats"
+                  type="number"
+                  min="1"
+                  max="12"
+                  class="input tabular"
+                  value="3"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="base-rate" class="field-label" data-i18n="labelBaseRate">Base rate (₹/km)</label>
+                <input
+                  id="base-rate"
+                  type="number"
+                  min="4"
+                  max="80"
+                  step="1"
+                  class="input tabular"
+                  value="14"
+                  required
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="working-area" class="field-label" data-i18n="labelArea">Working area</label>
+                <select id="working-area" class="input" required>
+                  <option value="Guntur">Guntur</option>
+                  <option value="Vijayawada">Vijayawada</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Amaravati">Amaravati</option>
+                  <option value="Visakhapatnam">Visakhapatnam</option>
+                  <option value="Tirupati">Tirupati</option>
+                  <option value="Warangal">Warangal</option>
+                  <option value="Rajahmundry">Rajahmundry</option>
+                  <option value="Kurnool">Kurnool</option>
+                  <option value="Nellore">Nellore</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="emergency-contact" class="field-label" data-i18n="labelEmergency">Emergency contact</label>
+              <input
+                id="emergency-contact"
+                type="tel"
+                inputmode="numeric"
+                maxlength="10"
+                class="input tabular"
+                placeholder="98490 54321"
+                value="9849054321"
+              />
+            </div>
+
+            <!-- Firebase Phone Auth reCAPTCHA container (used only in Live mode) -->
+            <div id="recaptcha-container"></div>
+
+            <!-- OTP Section (revealed when user taps Send OTP) -->
+            <div id="otp-section" class="otp-box hidden">
+              <label for="otp-input" class="field-label" data-i18n="labelOtp">Enter 6-digit OTP</label>
+              <p class="otp-hint" id="otp-hint-text" data-i18n="otpDemoHint">Demo OTP: 123456</p>
+              <input
+                id="otp-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                class="input otp-input tabular"
+                placeholder="123456"
+                autocomplete="one-time-code"
+              />
+            </div>
+
+            <p id="login-error" class="form-error hidden" role="alert"></p>
+
+            <button type="button" id="send-otp-btn" class="btn btn-primary btn-lg" data-i18n="btnSendOtp">
+              Send OTP
+            </button>
+            <button type="submit" id="verify-otp-btn" class="btn btn-teal btn-lg hidden" data-i18n="btnVerifyOtp">
+              Verify &amp; go to Home
+            </button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- =========================================================
+         MAIN APP SHELL (Screens 2, 3, 4, 5)
+         Sticky top bar (compact) + desktop side nav + mobile bottom nav
+         ========================================================= -->
+    <div id="app-shell" class="app-shell hidden">
+      <!-- Top App Bar (follows 1-row contract, compact height for mobile 15% cap) -->
+      <header class="app-topbar">
+        <div class="topbar-brand">
+          <svg class="brand-mark-sm" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#11A08A" />
+            <circle cx="13" cy="14" r="4.5" fill="#FFFFFF" />
+            <circle cx="23" cy="14" r="4.5" fill="#F28C28" />
+            <path d="M7.5 26.5C8.5 22 11.2 20 15 20H21C24.8 20 27.5 22 28.5 26.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+          <span class="topbar-title">Solo Pool</span>
+        </div>
+
+        <!-- Desktop inline navigation (hidden on mobile, replaced by bottom tab bar) -->
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <button type="button" class="desktop-nav-link active" data-tab="home" data-i18n="navHome">Home</button>
+          <button type="button" class="desktop-nav-link" data-tab="requests" data-i18n="navRequests">Requests</button>
+          <button type="button" class="desktop-nav-link" data-tab="active" data-i18n="navActive">Active Ride</button>
+          <button type="button" class="desktop-nav-link" data-tab="earnings" data-i18n="navEarnings">Earnings</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="lang-toggle lang-toggle-dark" role="group" aria-label="Language switch">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="te">తె</button>
+          </div>
+          <button type="button" id="open-profile-btn" class="icon-btn" aria-label="Driver settings" title="Vehicle & profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20c1.4-4 4.2-6 7-6s5.6 2 7 6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main scrollable content area -->
+      <main class="app-main">
+        <!-- =====================================================
+             SCREEN 2: HOME
+             Online/Offline toggle, today's earnings, open count
+             ===================================================== -->
+        <section id="tab-home" class="screen-panel active" aria-labelledby="home-greeting">
+          <div class="screen-header">
+            <div>
+              <h1 id="home-greeting" class="screen-title">Hello, Srinivas Rao</h1>
+              <p class="screen-meta" id="home-vehicle-meta">Auto · AP 07 TG 4821 · Guntur</p>
+            </div>
+            <span class="mode-text" id="app-mode-text">Demo mode</span>
+          </div>
+
+          <div class="home-grid">
+            <!-- Big one-handed Online / Offline Duty Toggle -->
+            <button type="button" id="duty-toggle-btn" class="duty-card is-online" aria-pressed="true">
+              <div class="duty-copy">
+                <span class="duty-kicker" data-i18n="dutyStatusLabel">Duty status</span>
+                <span class="duty-state" id="duty-state-text">ONLINE</span>
+                <span class="duty-sub" id="duty-sub-text">Tap to go offline</span>
+              </div>
+              <div class="duty-switch" aria-hidden="true">
+                <span class="duty-knob"></span>
+              </div>
+            </button>
+
+            <!-- Today's Earnings Card -->
+            <article class="card stat-card">
+              <span class="stat-label" data-i18n="todayEarnings">Today's earnings</span>
+              <p class="stat-value tabular" id="home-earnings-value">₹0</p>
+              <p class="stat-meta" id="home-earnings-meta">0 rides completed</p>
+            </article>
+
+            <!-- Open Shared Requests Count Card -->
+            <button type="button" id="home-open-card" class="card stat-card stat-card-action">
+              <span class="stat-label" data-i18n="openRequests">Open requests</span>
+              <p class="stat-value tabular text-orange" id="home-open-count">0</p>
+              <p class="stat-meta" id="home-open-meta">Tap to view shared rides →</p>
+            </button>
+          </div>
+
+          <!-- Active Ride Quick Banner (shown if a ride is accepted) -->
+          <div id="home-active-preview" class="card active-preview hidden">
+            <div class="active-preview-body">
+              <p class="preview-kicker" data-i18n="activeRideNow">Active ride in progress</p>
+              <h2 class="preview-route" id="home-active-route">Pickup → Drop</h2>
+              <p class="preview-meta" id="home-active-meta">3 travellers · ₹360 total</p>
+            </div>
+            <button type="button" id="home-open-active-btn" class="btn btn-teal btn-md" data-i18n="btnViewActive">
+              Open ride
+            </button>
+          </div>
+
+          <!-- Vehicle Details Summary Card -->
+          <section class="card vehicle-summary-card">
+            <div class="card-top-row">
+              <h2 class="section-heading" data-i18n="yourVehicle">Your vehicle</h2>
+              <button type="button" id="home-edit-vehicle-btn" class="text-btn" data-i18n="btnEdit">Edit</button>
+            </div>
+            <dl class="spec-grid">
+              <div class="spec-item">
+                <dt data-i18n="labelVehicleTypeShort">Type</dt>
+                <dd id="spec-type">Auto</dd>
+              </div>
+              <div class="spec-item">
+                <dt data-i18n="labelVehicleNumber">Vehicle number</dt>
+                <dd id="spec-number" class="tabular">AP 07 TG 4821</dd>
+              </div>
+              <div class="spec-item">
+                <dt data-i18n="labelSeats">Seats</dt>
+                <dd id="spec-seats" class="tabular">3</dd>
+              </div>
+              <div class="spec-item">
+                <dt data-i18n="labelBaseRate">Base rate (₹/km)</dt>
+                <dd id="spec-rate" class="tabular">₹14/km</dd>
+              </div>
+              <div class="spec-item">
+                <dt data-i18n="labelArea">Working area</dt>
+                <dd id="spec-area">Guntur</dd>
+              </div>
+              <div class="spec-item">
+                <dt data-i18n="labelRating">Avg. rating</dt>
+                <dd id="spec-rating" class="tabular">4.8 ★</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Preview of next open request for rapid one-handed accept -->
+          <section id="home-next-request-section" class="home-next-section hidden">
+            <div class="card-top-row mb-sm">
+              <h2 class="section-heading" data-i18n="nextRequest">Next shared request</h2>
+              <button type="button" id="home-see-all-btn" class="text-btn" data-i18n="btnSeeAll">See all</button>
+            </div>
+            <div id="home-next-request-slot"></div>
+          </section>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 3: SHARED RIDE REQUESTS
+             Live list where status="open" and vehicleType matches
+             ===================================================== -->
+        <section id="tab-requests" class="screen-panel" aria-labelledby="requests-heading">
+          <div class="screen-header">
+            <div>
+              <h1 id="requests-heading" class="screen-title" data-i18n="requestsTitle">Shared ride requests</h1>
+              <p class="screen-meta" id="requests-filter-meta">Matching Auto rides · Live updates</p>
+            </div>
+            <button type="button" id="simulate-request-btn" class="btn btn-outline-teal btn-sm hidden" data-i18n="btnSimulateRequest">
+              + Test ride
+            </button>
+          </div>
+
+          <!-- Helpful offline notice when driver paused duty -->
+          <div id="offline-banner" class="notice-banner hidden">
+            <span data-i18n="offlineNotice">You are offline. Turn Online on Home to accept rides.</span>
+            <button type="button" id="quick-online-btn" class="text-btn text-btn-light" data-i18n="btnGoOnline">Go online</button>
+          </div>
+
+          <!-- Dynamic list of open shared ride cards -->
+          <div id="requests-list" class="card-list"></div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 4: ACTIVE RIDE
+             Shown after accepting a shared ride request
+             ===================================================== -->
+        <section id="tab-active" class="screen-panel" aria-labelledby="active-heading">
+          <div class="screen-header">
+            <div>
+              <h1 id="active-heading" class="screen-title" data-i18n="activeTitle">Active ride</h1>
+              <p class="screen-meta" id="active-trip-meta">No active ride right now</p>
+            </div>
+          </div>
+
+          <div id="active-ride-container"></div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 5: EARNINGS & REVIEWS
+             Completed rides + driver ratings from reviews collection
+             ===================================================== -->
+        <section id="tab-earnings" class="screen-panel" aria-labelledby="earnings-heading">
+          <div class="screen-header">
+            <div>
+              <h1 id="earnings-heading" class="screen-title" data-i18n="earningsTitle">Earnings &amp; reviews</h1>
+              <p class="screen-meta" id="earnings-subtitle">Completed shared rides and traveller ratings</p>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <article class="card summary-box">
+              <span class="stat-label" data-i18n="totalEarnings">Total earnings</span>
+              <strong class="summary-value tabular" id="earnings-total">₹0</strong>
+            </article>
+            <article class="card summary-box">
+              <span class="stat-label" data-i18n="completedRidesLabel">Completed rides</span>
+              <strong class="summary-value tabular" id="earnings-count">0</strong>
+            </article>
+            <article class="card summary-box">
+              <span class="stat-label" data-i18n="avgRatingLabel">Average rating</span>
+              <strong class="summary-value tabular text-teal" id="earnings-rating">–</strong>
+            </article>
+          </div>
+
+          <!-- Segmented switch between Completed Rides and Reviews -->
+          <div class="segmented-tabs" role="tablist" aria-label="Earnings and reviews">
+            <button type="button" class="seg-btn active" data-subtab="completed" role="tab" aria-selected="true" data-i18n="tabCompleted">
+              Completed rides
+            </button>
+            <button type="button" class="seg-btn" data-subtab="reviews" role="tab" aria-selected="false" data-i18n="tabReviews">
+              Traveller reviews
+            </button>
+          </div>
+
+          <div id="completed-rides-list" class="card-list"></div>
+          <div id="reviews-list" class="card-list hidden"></div>
+        </section>
+      </main>
+
+      <!-- Fixed Mobile Bottom Tab Bar (thumb-zone ergonomic, 4 destinations) -->
+      <nav class="bottom-nav" aria-label="Mobile navigation">
+        <button type="button" class="bottom-tab active" data-tab="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+          </svg>
+          <span data-i18n="navHome">Home</span>
+        </button>
+
+        <button type="button" class="bottom-tab" data-tab="requests">
+          <span class="tab-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 17H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1" />
+              <circle cx="7" cy="17" r="2" />
+              <circle cx="17" cy="17" r="2" />
+              <path d="M9 17h6" />
+            </svg>
+            <span class="tab-count hidden" id="nav-requests-count">0</span>
+          </span>
+          <span data-i18n="navRequests">Requests</span>
+        </button>
+
+        <button type="button" class="bottom-tab" data-tab="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+          </svg>
+          <span data-i18n="navActiveShort">Active</span>
+        </button>
+
+        <button type="button" class="bottom-tab" data-tab="earnings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8" />
+          </svg>
+          <span data-i18n="navEarnings">Earnings</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- =========================================================
+         PROFILE / VEHICLE SETTINGS BOTTOM SHEET
+         Allows quick edits to vehicle type (Auto/Cab/Bike), rate,
+         area, language, or signing out — great for demos too.
+         ========================================================= -->
+    <div id="profile-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="card-top-row mb-md">
+          <h2 id="sheet-title" class="section-heading" data-i18n="profileSettings">Driver &amp; vehicle settings</h2>
+          <button type="button" id="close-profile-btn" class="text-btn" data-i18n="btnClose">Close</button>
+        </div>
+
+        <form id="profile-form" class="form-stack">
+          <div class="field-group">
+            <label for="edit-vehicle-type" class="field-label" data-i18n="labelVehicleType">Choose vehicle type</label>
+            <select id="edit-vehicle-type" class="input">
+              <option value="auto">Auto</option>
+              <option value="cab">Cab</option>
+              <option value="bike">Bike</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="edit-vehicle-number" class="field-label" data-i18n="labelVehicleNumber">Vehicle number</label>
+              <input id="edit-vehicle-number" type="text" class="input input-upper" required />
+            </div>
+            <div class="field-group">
+              <label for="edit-vehicle-seats" class="field-label" data-i18n="labelSeats">Seats</label>
+              <input id="edit-vehicle-seats" type="number" min="1" max="12" class="input tabular" required />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="edit-base-rate" class="field-label" data-i18n="labelBaseRate">Base rate (₹/km)</label>
+              <input id="edit-base-rate" type="number" min="4" max="80" class="input tabular" required />
+            </div>
+            <div class="field-group">
+              <label for="edit-area" class="field-label" data-i18n="labelArea">Working area</label>
+              <select id="edit-area" class="input" required>
+                <option value="Guntur">Guntur</option>
+                <option value="Vijayawada">Vijayawada</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Amaravati">Amaravati</option>
+                <option value="Visakhapatnam">Visakhapatnam</option>
+                <option value="Tirupati">Tirupati</option>
+                <option value="Warangal">Warangal</option>
+                <option value="Rajahmundry">Rajahmundry</option>
+                <option value="Kurnool">Kurnool</option>
+                <option value="Nellore">Nellore</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-teal btn-lg" data-i18n="btnSaveVehicle">Save vehicle details</button>
+          <button type="button" id="sign-out-btn" class="btn btn-outline-danger btn-lg" data-i18n="btnSignOut">Sign out</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         CONFIRMATION MODAL (replaces window.confirm for iframe/Capacitor safety)
+         ========================================================= -->
+    <div id="confirm-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-card">
+        <h2 id="confirm-title" class="section-heading">Complete ride?</h2>
+        <p id="confirm-message" class="modal-body-text">Confirm that all travellers have reached the drop location.</p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-cancel-btn" class="btn btn-outline-navy btn-md" data-i18n="btnCancel">Cancel</button>
+          <button type="button" id="confirm-ok-btn" class="btn btn-teal btn-md" data-i18n="btnConfirm">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-blocking toast banner for feedback -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Plain ES Module JavaScript (Firebase v10 modular SDK loaded from CDN inside app.js) -->
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

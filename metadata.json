@@ -1,0 +1,6 @@
+{
+  "name": "Solo Pool Driver",
+  "description": "Shared ride driver app for Andhra Pradesh and Telangana on Solo Pool.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
